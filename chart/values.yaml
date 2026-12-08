@@ -21,6 +21,8 @@ config:
 policy:
   # Name of an existing config map containing a policy bundle. If not set, the default policy will be used.
   configMapName: ""
+  # Rego version of the policy bundle: v0 or v1. If not set, vignet uses its default (v0).
+  regoVersion: ""
 
 serviceAccount:
   # Specifies whether a service account should be created

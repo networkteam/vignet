@@ -5,8 +5,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/open-policy-agent/opa/bundle"
-	"github.com/open-policy-agent/opa/rego"
+	"github.com/open-policy-agent/opa/v1/ast"
+	"github.com/open-policy-agent/opa/v1/bundle"
+	"github.com/open-policy-agent/opa/v1/rego"
 )
 
 type Authorizer interface {
@@ -19,12 +20,15 @@ type RegoAuthorizer struct {
 
 var _ Authorizer = &RegoAuthorizer{}
 
-func NewRegoAuthorizer(ctx context.Context, bundle *bundle.Bundle) (*RegoAuthorizer, error) {
+// NewRegoAuthorizer prepares the patch query of the given bundle.
+// regoVersion must match the version the bundle was read with.
+func NewRegoAuthorizer(ctx context.Context, bundle *bundle.Bundle, regoVersion ast.RegoVersion) (*RegoAuthorizer, error) {
 	patchAllowQuery, err := rego.New(
 		rego.Query("data.vignet.request.patch.violations[msg]"),
 		rego.ParsedBundle("default", bundle),
 		// Set strict errors for built-in function errors (e.g. wrong operand types)
 		rego.StrictBuiltinErrors(true),
+		rego.SetRegoVersion(regoVersion),
 	).PrepareForEval(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("preparing query: %w", err)

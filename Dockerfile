@@ -1,4 +1,4 @@
-FROM alpine:3.17
+FROM alpine:3.25
 ENTRYPOINT ["/vignet"]
 STOPSIGNAL SIGINT
 COPY vignet /vignet

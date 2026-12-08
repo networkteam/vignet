@@ -10,7 +10,8 @@ import (
 	"github.com/apex/log/handlers/logfmt"
 	"github.com/apex/log/handlers/text"
 	"github.com/mattn/go-isatty"
-	"github.com/open-policy-agent/opa/bundle"
+	"github.com/open-policy-agent/opa/v1/ast"
+	"github.com/open-policy-agent/opa/v1/bundle"
 	"github.com/urfave/cli/v2"
 	"gopkg.in/yaml.v3"
 
@@ -49,6 +50,13 @@ func main() {
 			Category: "authorization",
 			Usage:    "Path to an OPA policy bundle path, uses the built-in by default",
 			EnvVars:  []string{"VIGNET_POLICY"},
+		},
+		&cli.StringFlag{
+			Name:     "rego-version",
+			Category: "authorization",
+			Usage:    "Rego version of the policy bundle: v0 or v1",
+			Value:    "v0",
+			EnvVars:  []string{"VIGNET_REGO_VERSION"},
 		},
 		&cli.BoolFlag{
 			Name:     "verbose",
@@ -140,14 +148,19 @@ func loadConfig(configFilename string) (vignet.Config, error) {
 }
 
 func buildAuthorizer(c *cli.Context) (vignet.Authorizer, error) {
-	var (
-		b   *bundle.Bundle
-		err error
-	)
+	var b *bundle.Bundle
+
+	regoVersion, err := parseRegoVersion(c.String("rego-version"))
+	if err != nil {
+		return nil, err
+	}
+	withRegoVersion := func(r *bundle.Reader) {
+		r.WithRegoVersion(regoVersion)
+	}
 
 	if c.IsSet("policy") {
 		policyPath := c.Path("policy")
-		b, err = policy.LoadBundle(policyPath)
+		b, err = policy.LoadBundle(policyPath, withRegoVersion)
 		if err != nil {
 			return nil, fmt.Errorf("loading policy bundle: %w", err)
 		}
@@ -155,14 +168,25 @@ func buildAuthorizer(c *cli.Context) (vignet.Authorizer, error) {
 			WithField("policyPath", policyPath).
 			Infof("Loaded policy bundle")
 	} else {
-		b, err = policy.LoadDefaultBundle()
+		b, err = policy.LoadDefaultBundle(withRegoVersion)
 		if err != nil {
 			return nil, fmt.Errorf("loading default bundle: %w", err)
 		}
 		log.Infof("Loaded default policy bundle")
 	}
 
-	return vignet.NewRegoAuthorizer(c.Context, b)
+	return vignet.NewRegoAuthorizer(c.Context, b, regoVersion)
+}
+
+func parseRegoVersion(s string) (ast.RegoVersion, error) {
+	switch s {
+	case "v0":
+		return ast.RegoV0, nil
+	case "v1":
+		return ast.RegoV1, nil
+	default:
+		return ast.RegoUndefined, fmt.Errorf("invalid rego version %q, must be v0 or v1", s)
+	}
 }
 
 func setServerLogHandler(c *cli.Context) {

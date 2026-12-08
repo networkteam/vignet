@@ -17,6 +17,8 @@ import (
 	"github.com/go-git/go-git/v5/plumbing/object"
 	gitHttp "github.com/go-git/go-git/v5/plumbing/transport/http"
 	"github.com/go-git/go-git/v5/storage/filesystem"
+	"github.com/open-policy-agent/opa/v1/ast"
+	"github.com/open-policy-agent/opa/v1/bundle"
 	"github.com/stretchr/testify/require"
 
 	"github.com/networkteam/vignet"
@@ -239,9 +241,11 @@ spec:
 			require.NoError(t, err)
 
 			// - Initialize authorizer with default policy
-			defaultBundle, err := policy.LoadDefaultBundle()
+			defaultBundle, err := policy.LoadDefaultBundle(func(r *bundle.Reader) {
+				r.WithRegoVersion(ast.RegoV0)
+			})
 			require.NoError(t, err)
-			authorizer, err := vignet.NewRegoAuthorizer(ctx, defaultBundle)
+			authorizer, err := vignet.NewRegoAuthorizer(ctx, defaultBundle, ast.RegoV0)
 			require.NoError(t, err)
 
 			// - Create handler

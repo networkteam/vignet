@@ -42,6 +42,10 @@ spec:
             - name: VIGNET_POLICY
               value: /etc/vignet/policy
             {{- end }}
+            {{- with .Values.policy.regoVersion }}
+            - name: VIGNET_REGO_VERSION
+              value: {{ . | quote }}
+            {{- end }}
           livenessProbe:
             httpGet:
               path: /healthz

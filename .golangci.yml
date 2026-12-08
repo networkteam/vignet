@@ -1,0 +1,7 @@
+version: "2"
+
+linters:
+  exclusions:
+    presets:
+      # Ignore unchecked errors of Close() and similar calls
+      - std-error-handling

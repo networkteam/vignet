@@ -95,6 +95,41 @@ spec:
 			},
 		},
 		{
+			name: "valid setField without changes creates empty commit",
+			patchPayload: `
+				{
+				  "commands": [
+					{
+					  "path": "my-group/my-project/deployment.yml",
+					  "setField": {
+						"field": "spec.template.spec.containers[0].image",
+						"value": "test.example.com:0.1.0"
+					  }
+					},
+					{
+					  "path": "my-group/my-project/deployment.yml",
+					  "setField": {
+						"field": "spec.template.spec.containers[0].env[?(@.name == 'BUILD_ID')].value",
+						"value": "1"
+					  }
+					}
+				  ]
+				}
+			`,
+			expectedGitContent: map[string]fileExpectation{
+				"my-group/my-project/deployment.yml": content{`spec:
+  template:
+    spec:
+      containers:
+        - name: test
+          image: test.example.com:0.1.0
+          env:
+            - name: BUILD_ID
+              value: '1'
+`},
+			},
+		},
+		{
 			name: "invalid setField with new key and no create",
 			patchPayload: `
 				{

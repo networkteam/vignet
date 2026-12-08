@@ -450,6 +450,10 @@ func (h *Handler) buildCommitMsgAndOptions(ctx context.Context, req patchRequest
 	commitOptions := &git.CommitOptions{
 		Author:    commitAuthor,
 		Committer: commitCommitter,
+		// A patch that sets values already present leaves the tree unchanged.
+		// Newer go-git versions fail with ErrEmptyCommit there unless empty commits
+		// are allowed; keep the old behaviour of committing and pushing anyway.
+		AllowEmptyCommits: true,
 	}
 	return commitMessage, commitOptions
 }

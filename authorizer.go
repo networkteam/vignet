@@ -5,8 +5,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/open-policy-agent/opa/bundle"
-	"github.com/open-policy-agent/opa/rego"
+	"github.com/open-policy-agent/opa/v1/ast"
+	"github.com/open-policy-agent/opa/v1/bundle"
+	"github.com/open-policy-agent/opa/v1/rego"
 )
 
 type Authorizer interface {
@@ -25,6 +26,8 @@ func NewRegoAuthorizer(ctx context.Context, bundle *bundle.Bundle) (*RegoAuthori
 		rego.ParsedBundle("default", bundle),
 		// Set strict errors for built-in function errors (e.g. wrong operand types)
 		rego.StrictBuiltinErrors(true),
+		// Keep Rego v0 semantics for existing policy bundles
+		rego.SetRegoVersion(ast.RegoV0),
 	).PrepareForEval(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("preparing query: %w", err)

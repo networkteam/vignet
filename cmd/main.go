@@ -10,7 +10,7 @@ import (
 	"github.com/apex/log/handlers/logfmt"
 	"github.com/apex/log/handlers/text"
 	"github.com/mattn/go-isatty"
-	"github.com/open-policy-agent/opa/bundle"
+	"github.com/open-policy-agent/opa/v1/bundle"
 	"github.com/urfave/cli/v2"
 	"gopkg.in/yaml.v3"
 

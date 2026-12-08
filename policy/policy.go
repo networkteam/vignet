@@ -4,7 +4,8 @@ import (
 	"embed"
 	"fmt"
 
-	"github.com/open-policy-agent/opa/bundle"
+	"github.com/open-policy-agent/opa/v1/ast"
+	"github.com/open-policy-agent/opa/v1/bundle"
 )
 
 //go:embed *.rego
@@ -15,7 +16,7 @@ func LoadDefaultBundle() (*bundle.Bundle, error) {
 	if err != nil {
 		return nil, fmt.Errorf("creating loader: %w", err)
 	}
-	reader := bundle.NewCustomReader(fsLoader)
+	reader := bundle.NewCustomReader(fsLoader).WithRegoVersion(ast.RegoV0)
 
 	b, err := reader.Read()
 	if err != nil {
@@ -27,7 +28,7 @@ func LoadDefaultBundle() (*bundle.Bundle, error) {
 
 func LoadBundle(path string) (*bundle.Bundle, error) {
 	dirLoader := bundle.NewDirectoryLoader(path)
-	reader := bundle.NewCustomReader(dirLoader)
+	reader := bundle.NewCustomReader(dirLoader).WithRegoVersion(ast.RegoV0)
 
 	b, err := reader.Read()
 	if err != nil {
